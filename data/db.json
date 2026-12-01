@@ -1,0 +1,17 @@
+{
+  "blogs": [
+    {
+      "title": "My new website",
+      "body": "lorem ipsumcwmreknvrnwemfk djndfnoindmineifn2inf ndfenwfnpwinfpnwpin",
+      "author": "mario",
+      "id": "1"
+    },
+    {
+      "title": "Web dev top tips",
+      "body": "lorem ipsumcwmreknvrnwemfk djndfnoindmineifn2inf ndfenwfnpwinfpnwpin",
+      "author": "mario",
+      "id": "3"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
