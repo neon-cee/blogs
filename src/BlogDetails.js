@@ -1,20 +1,52 @@
-import { useParams } from 'react-router-dom';
-import useFetch from './useFetch';
-import { useHistory } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useParams, useHistory } from 'react-router-dom';
+import { supabase } from './supabaseClient';
 
 const BlogDetails = () => {
     const { id } = useParams();
-    const { data: blog, isPending, error } = useFetch(`http://localhost:8000/blogs/${id}`)
     const history = useHistory();
+    const [blog, setBlog] = useState(null);
+    const [isPending, setIsPending] = useState(true);
+    const [error, setError] = useState(null);
 
-    const handleDelete =()=>{
-        fetch(`http://localhost:8000/blogs/${blog.id}`, {
-            method: 'DELETE'
-        }).then(()=>{
-            history.push('/');
-        })
+    useEffect(() => {
+        const getBlog = async () => {
+            const { data, error } = await supabase
+                .from('blogs')
+                .select('*')
+                .eq('id', id)
+                .single();
+
+            if (error) {
+                setError(error.message);
+            } else {
+                setBlog(data);
+                setError(null);
+            }
+            setIsPending(false);
+        };
+        getBlog();
+    }, [id]);
+
+    const handleDelete = async () => {
+    const { data, error } = await supabase
+        .from('blogs')
+        .delete()
+        .eq('id', blog.id)
+        .select();
+
+    if (error) {
+        alert('Delete failed: ' + error.message);
+        return;
     }
-    return (  
+    if (!data || data.length === 0) {
+        alert('Nothing was deleted. The delete policy is probably missing.');
+        return;
+    }
+    history.push('/');
+};
+
+    return (
         <div className="blog-details">
             {isPending && <div>Loading...</div>}
             {error && <div>{error}</div>}
@@ -28,6 +60,6 @@ const BlogDetails = () => {
             )}
         </div>
     );
-}
- 
+};
+
 export default BlogDetails;
